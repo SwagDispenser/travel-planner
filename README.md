@@ -1,71 +1,92 @@
-# Getting Started with Create React App
+# Travel Planner
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Підсумковий навчальний SPA-проєкт курсу React. Сценарій: знайти місто,
+переглянути деталі й погоду, зберегти місце та додати його до власного маршруту.
+Інтерфейс українською, просте оформлення SCSS + BEM.
 
-## Available Scripts
+## Запуск
 
-In the project directory, you can run:
+Потрібні Node.js **22.22.0 або новіша версія** та npm.
 
-### `npm start`
+```bash
+npm ci
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+За наявності nvm: `nvm install` та `nvm use` читають версію з `.nvmrc`.
+Адресу локального сервера виводить Vite у терміналі.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
+```
 
-### `npm test`
+`build` створює production-файли в `dist/`, `preview` дозволяє їх перевірити.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Стек
 
-### `npm run build`
+React 19, TypeScript (strict), Vite, React Router, TanStack Query, Zustand,
+React Hook Form, Zod та SCSS + BEM. Залежності зафіксовані в `package-lock.json`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Архітектура
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Обрано **feature-first** структуру:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```text
+src/
+  app/                     # router, providers, layout, загальні стилі
+  features/
+    destinations/          # пошук і деталі міст
+    saved/                 # збережені місця
+    itinerary/             # власний маршрут і форми зупинок
+  pages/                   # головна та сторінка 404
+  shared/ui/               # повторно використовувані UI-компоненти
+```
 
-### `npm run eject`
+План залежностей: UI → query hooks → Repository → HTTP-клієнт → API.
+DTO та їх перетворення у моделі UI належатимуть data-access рівню.
+UI-компоненти не виконуватимуть HTTP-запити напряму.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Відповідальність за стан:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **TanStack Query** — server state: міста та прогноз погоди.
+- **Zustand + persist** — client-owned state: збережені ідентифікатори міст
+  і власні зупинки маршруту (дати, нотатки, порядок), збереження в localStorage.
+- **URL query params** — застосований пошук, сортування та сторінка результатів.
+- **React Hook Form + Zod** — введення та валідація форм.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Джерела даних
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Заплановано два пов’язані зовнішні ресурси:
 
-## Learn More
+1. [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) —
+   пошук міст та отримання деталей за ID.
+2. [Open-Meteo Forecast](https://open-meteo.com/en/docs) —
+   прогноз погоди за координатами вибраного міста.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Геодані походять із [GeoNames](https://www.geonames.org/).
+Пошук повертає максимум 100 результатів; сортування й пагінація
+плануються в межах отриманої вибірки з явною позначкою цього обмеження.
+CRUD буде реалізовано для власних зупинок маршруту — API погоди та геокодування
+не надають операцій зміни цих даних.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Поточний етап
 
-### Code Splitting
+Готова початкова конфігурація: TypeScript, ESLint, SCSS, спільний layout,
+QueryClientProvider, навігація, чотири сторінки та 404. Сторінки функцій
+на цьому етапі показують тимчасові повідомлення; API й форми ще не підключено.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Подальші етапи та окремі коміти:
 
-### Analyzing the Bundle Size
+1. Repository, пошук міст, query params, сортування і пагінація.
+2. Динамічна сторінка міста та пов’язаний прогноз погоди.
+3. Збережені місця через Zustand + persist.
+4. CRUD маршруту, форма з валідацією, pending/error/success та повторення операцій.
+5. Перевірки, завершення README і deployment.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Deployment
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-# travel-planner
+Поки не виконано. Посилання на опублікований застосунок буде додано
+після реалізації та перевірки функціоналу.
