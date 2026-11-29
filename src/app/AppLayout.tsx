@@ -33,6 +33,7 @@ export function AppLayout() {
       <main className="app__main" id="main" tabIndex={-1}><Outlet /></main>
       <footer className="footer">
         <p>Travel Planner · Навчальний проєкт з React</p>
+        <p>Дані: <a href="https://open-meteo.com/">Open-Meteo</a> та <a href="https://www.geonames.org/">GeoNames</a></p>
       </footer>
     </div>
   )
