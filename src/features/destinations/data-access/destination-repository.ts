@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { getJson } from '../../../shared/api/http-client.ts'
+import { getJson, HttpError } from '../../../shared/api/http-client.ts'
 import type { Destination } from '../model/destination.ts'
+import { destinationIdSchema } from '../model/destination-id.ts'
 import { searchSchema } from '../model/search.ts'
 
 const locationSchema = z.object({
@@ -36,6 +37,7 @@ function toDestination(location: z.infer<typeof locationSchema>): Destination {
 
 export interface DestinationRepository {
   search(query: string, signal?: AbortSignal): Promise<Destination[]>
+  getById(id: number, signal?: AbortSignal): Promise<Destination | null>
 }
 
 export const destinationRepository: DestinationRepository = {
@@ -58,5 +60,27 @@ export const destinationRepository: DestinationRepository = {
     return response.data.results
       .filter((location) => location.feature_code.startsWith('P'))
       .map(toDestination)
+  },
+
+  async getById(id, signal) {
+    const validId = destinationIdSchema.parse(id)
+    const url = new URL('https://geocoding-api.open-meteo.com/v1/get')
+    url.search = new URLSearchParams({ id: String(validId), language: 'uk' }).toString()
+
+    let data: unknown
+    try {
+      data = await getJson(url, signal)
+    } catch (error) {
+      // The get endpoint returns 400 for a valid but nonexistent GeoNames ID.
+      if (error instanceof HttpError && (error.status === 400 || error.status === 404)) return null
+      throw error
+    }
+
+    const result = locationSchema.safeParse(data)
+    if (!result.success || result.data.id !== validId) {
+      throw new Error('Не вдалося прочитати дані міста. Спробуйте ще раз.')
+    }
+    if (!result.data.feature_code.startsWith('P')) return null
+    return toDestination(result.data)
   },
 }

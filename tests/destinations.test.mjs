@@ -3,6 +3,7 @@ import { afterEach, mock, test } from 'node:test'
 import { destinationRepository } from '../src/features/destinations/data-access/destination-repository.ts'
 import { readSearchParams, searchSchema, sortDestinations } from '../src/features/destinations/model/search.ts'
 import { HttpError } from '../src/shared/api/http-client.ts'
+import { parseDestinationId } from '../src/features/destinations/model/destination-id.ts'
 
 afterEach(() => mock.restoreAll())
 
@@ -122,4 +123,47 @@ test('sorting keeps API order intact and puts unknown population last', () => {
   assert.deepEqual(sortDestinations(cities, 'name').map(({ id }) => id), [4, 3, 2, 1])
   assert.deepEqual(sortDestinations(cities, 'relevance').map(({ id }) => id), [1, 2, 3, 4])
   assert.deepEqual(cities.map(({ id }) => id), [1, 2, 3, 4])
+})
+
+test('details are loaded by ID without a prior search', async () => {
+  const fetchMock = respond(location)
+  const result = await destinationRepository.getById(location.id)
+  const [url] = fetchMock.mock.calls[0].arguments
+  assert.equal(url.pathname, '/v1/get')
+  assert.equal(url.searchParams.get('id'), String(location.id))
+  assert.equal(url.searchParams.get('language'), 'uk')
+  assert.equal(result.name, 'Париж')
+  assert.equal(result.countryCode, 'FR')
+  assert.equal(result.latitude, location.latitude)
+})
+
+test('missing IDs and non-populated locations produce not found', async () => {
+  const fetchMock = respond({ error: true, reason: 'Location ID not found.' }, 400)
+  assert.equal(await destinationRepository.getById(999999999), null)
+  fetchMock.mock.mockImplementation(async () => new Response('{}', { status: 404 }))
+  assert.equal(await destinationRepository.getById(999999999), null)
+  fetchMock.mock.mockImplementation(async () => new Response(JSON.stringify({ ...location, feature_code: 'MT' })))
+  assert.equal(await destinationRepository.getById(location.id), null)
+})
+
+test('server failure remains retryable and is not mistaken for a missing city', async () => {
+  respond({}, 503)
+  await assert.rejects(destinationRepository.getById(location.id), (error) => error instanceof HttpError && error.status === 503)
+})
+
+test('details reject a response for a different location', async () => {
+  respond({ ...location, id: 1 })
+  await assert.rejects(destinationRepository.getById(location.id), /прочитати дані міста/)
+})
+
+test('malformed route IDs never become valid destination IDs', async () => {
+  const fetchMock = respond({})
+  for (const value of [undefined, '', 'abc', '0', '-1', '1.5', '1e3', '01', '2147483648', 'Infinity']) {
+    assert.equal(parseDestinationId(value), null)
+  }
+  assert.equal(parseDestinationId('2988507'), 2988507)
+  for (const id of [0, -1, 1.5, NaN, Infinity, 2147483648]) {
+    await assert.rejects(destinationRepository.getById(id))
+  }
+  assert.equal(fetchMock.mock.callCount(), 0)
 })

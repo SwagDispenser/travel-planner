@@ -76,7 +76,7 @@ export function DestinationsPage() {
               ) : (
                 <>
                   <div className="destinations__grid">
-                    {visibleDestinations.map((destination) => <DestinationCard key={destination.id} destination={destination} />)}
+                    {visibleDestinations.map((destination) => <DestinationCard key={destination.id} destination={destination} search={searchParams.toString()} />)}
                   </div>
                   <Pagination page={page} pageCount={pageCount} onPageChange={(page) => changeParams({ page: String(page) })} />
                 </>

@@ -276,6 +276,11 @@ button, input, select, textarea { font: inherit; }
     color: #52616c;
   }
 
+  &__details {
+    display: inline-block;
+    margin-top: 1rem;
+  }
+
   &__facts {
     margin: 0;
 
@@ -320,5 +325,77 @@ button, input, select, textarea { font: inherit; }
     margin: 0;
     color: #8d1919;
     font-size: 1.2rem;
+  }
+}
+
+.destination-details {
+  padding: 1.25rem;
+  border: 1px solid #d8dee5;
+  border-radius: 6px;
+  background: #fff;
+
+  &__title {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+    margin: 0;
+
+    dt { color: #52616c; }
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.weather {
+  margin-top: 2rem;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  &__note {
+    margin: 0 0 1rem;
+    color: #52616c;
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__day {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid #d8dee5;
+    border-radius: 6px;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+
+  &__date {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  &__condition { margin: 0 0 1rem; }
+
+  &__facts {
+    margin: 0;
+
+    div + div { margin-top: 0.5rem; }
+    dt { color: #52616c; }
+    dd { margin: 0; }
   }
 }
