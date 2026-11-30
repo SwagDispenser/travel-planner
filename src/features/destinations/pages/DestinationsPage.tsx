@@ -4,6 +4,7 @@ import { ErrorState } from '../../../shared/ui/ErrorState'
 import { PageHeading } from '../../../shared/ui/PageHeading'
 import { Pagination } from '../../../shared/ui/Pagination'
 import { SaveDestinationButton } from '../../saved/components/SaveDestinationButton'
+import { AddToItineraryLink } from '../../itinerary/components/AddToItineraryLink'
 import { DestinationCard } from '../components/DestinationCard'
 import { DestinationSearchForm } from '../components/DestinationSearchForm'
 import { useDestinationSearch } from '../hooks/useDestinationSearch'
@@ -80,6 +81,7 @@ export function DestinationsPage() {
                     {visibleDestinations.map((destination) => (
                       <DestinationCard key={destination.id} destination={destination} search={searchParams.toString()}>
                         <SaveDestinationButton id={destination.id} name={destination.name} />
+                        <AddToItineraryLink id={destination.id} name={destination.name} />
                       </DestinationCard>
                     ))}
                   </div>

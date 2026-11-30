@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { Notification } from '../shared/ui/Notification'
 import { useSavedStore } from '../features/saved/hooks/useSavedStore'
+import { useItineraryStore } from '../features/itinerary/model/itinerary-store'
 
 const navigation = [
   { to: '/', label: 'Головна' },
@@ -11,6 +12,7 @@ const navigation = [
 
 export function AppLayout() {
   const savedCount = useSavedStore((state) => state.ids.length)
+  const stopCount = useItineraryStore((state) => state.stops.length)
 
   return (
     <div className="app">
@@ -28,7 +30,7 @@ export function AppLayout() {
                   `header__link${isActive ? ' header__link--active' : ''}`
                 }
               >
-                {label}{to === '/saved' ? ` (${savedCount})` : ''}
+                {label}{to === '/saved' ? ` (${savedCount})` : to === '/itinerary' ? ` (${stopCount})` : ''}
               </NavLink>
             ))}
           </nav>
