@@ -2,6 +2,7 @@ import { DestinationCard } from '../../destinations/components/DestinationCard'
 import { useDestination } from '../../destinations/hooks/useDestination'
 import { ErrorState } from '../../../shared/ui/ErrorState'
 import { SaveDestinationButton } from './SaveDestinationButton'
+import { AddToItineraryLink } from '../../itinerary/components/AddToItineraryLink'
 
 export function SavedDestination({ id }: { id: number }) {
   const destination = useDestination(id)
@@ -14,6 +15,7 @@ export function SavedDestination({ id }: { id: number }) {
         {destination.isFetching && <p role="status">Оновлюємо дані міста…</p>}
         {destination.isError && <ErrorState message={destination.error.message} onRetry={() => void destination.refetch()} isRetrying={destination.isFetching} />}
         <SaveDestinationButton id={id} name={city.name} />
+        <AddToItineraryLink id={id} name={city.name} />
       </DestinationCard>
     )
   }

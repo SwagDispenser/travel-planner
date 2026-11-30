@@ -281,7 +281,12 @@ button, input, select, textarea { font: inherit; }
     margin-top: 1rem;
   }
 
-  &__actions { margin-top: 1rem; }
+  &__actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
 
   &__facts {
     margin: 0;
@@ -336,7 +341,12 @@ button, input, select, textarea { font: inherit; }
   border-radius: 6px;
   background: #fff;
 
-  &__actions { margin-bottom: 1rem; }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
 
   &__title {
     margin: 0 0 1rem;
@@ -462,5 +472,135 @@ button, input, select, textarea { font: inherit; }
     color: inherit;
     background: transparent;
     cursor: pointer;
+  }
+}
+
+.itinerary {
+  &__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    p { margin: 0; }
+  }
+
+  &__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  &__confirmation {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #c8954e;
+    border-radius: 6px;
+    background: #fff8ed;
+
+    p { margin: 0; }
+  }
+
+  &__city { margin-bottom: 1rem; }
+}
+
+.stop-card {
+  padding: 1.25rem;
+  border: 1px solid #d8dee5;
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+
+  &__position {
+    margin: 0 0 0.25rem;
+    color: #52616c;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  &__city { margin: 0; }
+
+  &__notes { white-space: pre-wrap; }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+}
+
+.stop-form {
+  padding: 1.25rem;
+  border: 1px solid #d8dee5;
+  border-radius: 6px;
+  background: #fff;
+
+  &__fields {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  &__legend {
+    margin-bottom: 1rem;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  &__field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+    margin-bottom: 1rem;
+
+    label { font-weight: 700; }
+
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #8b98a4;
+      border-radius: 4px;
+      background: #fff;
+      color: #263238;
+
+      &[aria-invalid='true'] { border-color: #a61b1b; }
+      &:disabled { background: #f5f6f8; }
+    }
+
+    textarea { resize: vertical; }
+  }
+
+  &__dates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+  }
+
+  &__error {
+    margin: 0;
+    color: #a61b1b;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 }
