@@ -16,7 +16,10 @@ export function AppLayout() {
 
   return (
     <div className="app">
-      <a className="app__skip-link" href="#main">Перейти до вмісту</a>
+      <a className="app__skip-link" href="#main" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('main')?.focus()
+      }}>Перейти до вмісту</a>
       <header className="header">
         <div className="header__inner">
           <Link className="header__brand" to="/">Travel Planner</Link>

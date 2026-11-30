@@ -1,26 +1,26 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, createHashRouter } from 'react-router'
 import { AppLayout } from './AppLayout'
-import { HomePage } from '../pages/HomePage'
-import { NotFoundPage } from '../pages/NotFoundPage'
-import { DestinationsPage } from '../features/destinations/pages/DestinationsPage'
-import { DestinationDetailsPage } from '../features/destinations/pages/DestinationDetailsPage'
-import { SavedPage } from '../features/saved/pages/SavedPage'
-import { ItineraryPage } from '../features/itinerary/pages/ItineraryPage'
-import { StopFormPage } from '../features/itinerary/pages/StopFormPage'
+import { RouteErrorPage } from '../pages/RouteErrorPage'
+import { PageLoading } from '../shared/ui/PageLoading'
 
-export const router = createBrowserRouter([
+// GitHub Pages serves static files; hash routes also work on a direct reload.
+const createRouter = import.meta.env.PROD ? createHashRouter : createBrowserRouter
+
+export const router = createRouter([
   {
     path: '/',
     Component: AppLayout,
+    ErrorBoundary: RouteErrorPage,
+    HydrateFallback: PageLoading,
     children: [
-      { index: true, Component: HomePage },
-      { path: 'destinations', Component: DestinationsPage },
-      { path: 'destinations/:destinationId', Component: DestinationDetailsPage },
-      { path: 'saved', Component: SavedPage },
-      { path: 'itinerary', Component: ItineraryPage },
-      { path: 'itinerary/new', Component: StopFormPage },
-      { path: 'itinerary/:stopId/edit', Component: StopFormPage },
-      { path: '*', Component: NotFoundPage },
+      { index: true, lazy: async () => ({ Component: (await import('../pages/HomePage')).HomePage }) },
+      { path: 'destinations', lazy: async () => ({ Component: (await import('../features/destinations/pages/DestinationsPage')).DestinationsPage }) },
+      { path: 'destinations/:destinationId', lazy: async () => ({ Component: (await import('../features/destinations/pages/DestinationDetailsPage')).DestinationDetailsPage }) },
+      { path: 'saved', lazy: async () => ({ Component: (await import('../features/saved/pages/SavedPage')).SavedPage }) },
+      { path: 'itinerary', lazy: async () => ({ Component: (await import('../features/itinerary/pages/ItineraryPage')).ItineraryPage }) },
+      { path: 'itinerary/new', lazy: async () => ({ Component: (await import('../features/itinerary/pages/StopFormPage')).StopFormPage }) },
+      { path: 'itinerary/:stopId/edit', lazy: async () => ({ Component: (await import('../features/itinerary/pages/StopFormPage')).StopFormPage }) },
+      { path: '*', lazy: async () => ({ Component: (await import('../pages/NotFoundPage')).NotFoundPage }) },
     ],
   },
 ])
