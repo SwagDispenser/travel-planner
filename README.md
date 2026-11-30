@@ -1,71 +1,188 @@
-# Getting Started with Create React App
+# Travel Planner
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Підсумковий навчальний SPA-проєкт курсу React. Сценарій: знайти місто,
+переглянути деталі й погоду, зберегти місце та додати його до власного маршруту.
+Інтерфейс українською, просте оформлення SCSS + BEM.
 
-## Available Scripts
+## Запуск
 
-In the project directory, you can run:
+Потрібні Node.js **22.22.0 або новіша версія** та npm.
 
-### `npm start`
+```bash
+npm ci
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+За наявності nvm: `nvm install` та `nvm use` читають версію з `.nvmrc`.
+Адресу локального сервера виводить Vite у терміналі.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run preview
+```
 
-### `npm test`
+`build` створює production-файли в `dist/`, `preview` дозволяє їх перевірити.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Стек
 
-### `npm run build`
+React 19, TypeScript (strict), Vite, React Router, TanStack Query, Zustand,
+React Hook Form, Zod та SCSS + BEM. Залежності зафіксовані в `package-lock.json`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Архітектура
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Обрано **feature-first** структуру:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```text
+src/
+  app/                     # router, providers, layout, загальні стилі
+  features/
+    destinations/          # пошук і деталі міст
+    weather/               # прогноз за координатами міста
+    saved/                 # збережені місця
+    itinerary/             # власний маршрут і форми зупинок
+  pages/                   # головна та сторінка 404
+  shared/
+    api/                   # HTTP-клієнт, HTTP-помилки, timeout і cancellation
+    model/                 # тимчасові повідомлення UI через Zustand
+    ui/                    # повторно використовувані UI-компоненти
+```
 
-### `npm run eject`
+Залежності пошуку й деталей: UI → query hooks → `DestinationRepository` →
+HTTP-клієнт → API. `features/destinations/model` містить domain-модель,
+валідацію пошуку, читання URL та сортування; `data-access` — Zod-схеми API
+і перетворення DTO на модель UI. UI не виконує HTTP-запити напряму.
+Прогноз має окремий `WeatherRepository` і `useForecast`. Модуль погоди
+приймає координати та не залежить від моделі міста. Сторінка деталей поєднує
+ці функції: прогноз запитується після успішного завантаження міста.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Відповідальність за стан:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **TanStack Query** — server state: міста та прогноз погоди.
+- **Zustand + persist** — client-owned state: збережені ідентифікатори міст
+  і власні зупинки маршруту (дати, нотатки, порядок), збереження в localStorage.
+- **URL query params** — застосований пошук, сортування та сторінка результатів.
+- **React Hook Form + Zod** — введення та валідація форм.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Джерела даних
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Проєкт використовує два пов’язані зовнішні ресурси:
 
-## Learn More
+1. [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) —
+   пошук міст та отримання деталей за ID.
+2. [Open-Meteo Forecast](https://open-meteo.com/en/docs) —
+   прогноз погоди за координатами вибраного міста.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Геодані походять із [GeoNames](https://www.geonames.org/).
+Пошук повертає максимум 100 результатів; сортування й пагінація
+працюють у межах отриманої вибірки з явною позначкою цього обмеження.
+Repository залишає населені пункти (GeoNames feature codes групи `P`),
+виключаючи інші географічні об’єкти. Відсутнє населення відображається
+як «Немає даних», а не як нуль.
+CRUD буде реалізовано для власних зупинок маршруту — API погоди та геокодування
+не надають операцій зміни цих даних.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Поточний етап
 
-### Code Splitting
+Готові конфігурація, головна, список напрямків, динамічна сторінка міста,
+сторінка збережених місць, заготовка маршруту, 404 та два реальні API-ресурси.
+Форма пошуку використовує React Hook Form + Zod (2–100 символів після trim).
+Є початковий стан, loading, empty, результат пошуку, повідомлення про помилки
+та кнопка повторення запиту. Під час офлайн-режиму показується повідомлення
+про очікування з’єднання. HTTP timeout — 15 секунд; AbortSignal з TanStack Query
+передається до fetch, щоб скасовувати застарілі запити.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Приклад: `/destinations?q=Paris&sort=population&page=2`.
+`q`, `sort` і `page` читаються з URL, тому працюють reload, Back/Forward і
+пряме посилання. Сортування: відповідність API, назва А–Я, населення за спаданням
+(невідоме населення в кінці). Пагінація — по 9 міст. Новий пошук чи сортування
+скидають сторінку на першу; вихід за межі результатів дозволяє повернутися
+на першу сторінку. Некоректні sort/page отримують безпечні значення за замовчуванням.
+Невалідний q не запускає запит.
 
-### Analyzing the Bundle Size
+Server state зберігається тільки в кеші TanStack Query: ключ пошуку містить запит,
+але не локальні сортування та сторінку; ключ деталей — ID міста;
+ключ прогнозу — широту й довготу. Повторний пошук використовує кеш
+протягом 5 хвилин; при помилці є одна автоматична повторна спроба та ручне
+повторення. Збережені ID міст і повідомлення UI працюють через Zustand;
+форма маршруту буде реалізована на наступному етапі.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+`npm test` перевіряє Repository, mapping, порожні відповіді, HTTP/мережеві
+помилки, скасування запиту, валідацію, URL-параметри, сортування без зміни кешу,
+деталі за ID, неіснуючі міста, прогноз, одиниці вимірювання та відповідність
+погодних показників датам.
+Також перевіряє persistence збережених місць: відновлення, відсутність дублікатів,
+пошкоджений JSON, версії сховища, невалідні ID та помилки доступу/квоти localStorage.
+Ручна перевірка: пошук Paris → сортування → наступна сторінка → reload → Back;
+порожня/коротка назва; неіснуюча назва; `page=999`.
 
-### Making a Progressive Web App
+## Деталі міста та погода
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Маршрут `/destinations/:destinationId`, наприклад `/destinations/2988507`,
+завантажує місто за ID і працює без попереднього пошуку. Невалідний ID
+не запускає HTTP-запит. Для коректного, але неіснуючого ID API повертає HTTP 400
+(також обробляється 404) — Repository перетворює це на `null`, UI показує
+«Місто не знайдено». Мережеві та серверні помилки мають окремий стан і повторення.
 
-### Advanced Configuration
+Картка міста містить посилання «Детальніше». Параметри списку передаються
+в URL деталей: `/destinations/2988507?q=Paris&sort=population&page=1`.
+«До результатів пошуку» повертає до того самого пошуку, сортування й сторінки.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+У деталях показано країну, регіон, населення, часовий пояс та координати.
+Нижче — прогноз на найближчі 7 днів: погодні умови, мінімум/максимум температури
+в °C та максимальна добова ймовірність опадів. Прогноз використовує місцевий
+часовий пояс міста; календарні дати відображаються без зсуву до поясу браузера.
+Це прогноз найближчих днів, а не майбутніх дат маршруту подорожі.
 
-### Deployment
+Weather Repository перевіряє DTO через Zod, поєднує масиви API у `ForecastDay[]`
+та перекладає WMO-коди в українські описи. Різна довжина масивів, некоректні
+дати чи одиниці вимірювання спричиняють error state. `null` показується як
+«Немає даних»; нульова температура та ймовірність 0% зберігаються.
+Невідомий погодний код має текстовий fallback.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Дані міста і погода мають незалежні loading/error/empty стани й кнопки повторення.
+Помилка погоди не приховує інформацію про місто. Запити скасовуються при виході
+зі сторінки. Перевірка: список → деталі → прогноз → повернення; reload деталей;
+пряме посилання; `/destinations/abc`; `/destinations/999999999`.
 
-### `npm run build` fails to minify
+## Збережені місця
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-# travel-planner
+У списку та деталях є кнопка «Зберегти місце»; після додавання вона дозволяє
+видалити місто зі збережених. Стан кнопок і лічильник навігації синхронізовані
+через один Zustand store. Повторне додавання того самого ID не створює дублікатів.
+
+`/saved` показує міста в порядку додавання. Кожен запис завантажує дані через
+`useDestination` → Repository і спільний кеш TanStack Query. Помилка або відсутність
+одного міста не приховує інші записи; для помилки є повторення запиту. Навіть
+недоступний запис можна видалити. Деталі, відкриті зі збережених, мають
+параметр `from=saved` і посилання «До збережених місць».
+
+Zustand `persist` записує лише `{ ids: number[] }` у ключ `travel-planner-saved`
+localStorage (версія 1). Назви, населення, координати й прогноз залишаються
+server state у TanStack Query. Відновлення синхронне; запис перевіряється через
+Zod, зайві поля відкидаються, дублікати прибираються. Пошкоджений або несумісний
+запис дає порожній список і повідомлення. Якщо браузер блокує сховище чи
+вичерпано квоту, список працює в пам’яті до перезавантаження; UI явно про це повідомляє.
+
+`createSavedStore` — незалежна від React фабрика, яку тести запускають із власним
+сховищем у пам’яті. `useSavedStore` підключає одну браузерну інстанцію.
+`SaveDestinationButton` відповідає за взаємодію; `DestinationCard` приймає дії
+через `children`, не залежачи від saved store. Загальні повідомлення success/error
+живуть в окремому неперсистентному Zustand store і закриваються кнопкою.
+Збережені місця належать цьому браузеру й origin; синхронізації між пристроями немає.
+
+Ручна перевірка: пошук → збереження двох міст → `/saved` → reload → деталі →
+повернення до збережених → видалення → перевірка кнопки в пошуку → видалення
+останнього запису та порожній стан.
+
+Подальші етапи та окремі коміти:
+
+1. CRUD маршруту, форма з валідацією, pending/error/success та повторення операцій.
+2. Завершальні перевірки, README і deployment.
+
+## Deployment
+
+Поки не виконано. Посилання на опублікований застосунок буде додано
+після реалізації та перевірки функціоналу.
