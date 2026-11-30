@@ -281,6 +281,8 @@ button, input, select, textarea { font: inherit; }
     margin-top: 1rem;
   }
 
+  &__actions { margin-top: 1rem; }
+
   &__facts {
     margin: 0;
 
@@ -333,6 +335,8 @@ button, input, select, textarea { font: inherit; }
   border: 1px solid #d8dee5;
   border-radius: 6px;
   background: #fff;
+
+  &__actions { margin-bottom: 1rem; }
 
   &__title {
     margin: 0 0 1rem;
@@ -397,5 +401,66 @@ button, input, select, textarea { font: inherit; }
     div + div { margin-top: 0.5rem; }
     dt { color: #52616c; }
     dd { margin: 0; }
+  }
+}
+
+.saved {
+  &__browse { margin-top: 1rem; }
+
+  &__summary { margin: 0 0 1rem; }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+
+  &__unavailable {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid #d8dee5;
+    border-radius: 6px;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a7c8ad;
+  border-radius: 4px;
+  color: #22542d;
+  background: #f0f8f1;
+
+  &--error {
+    border-color: #dfb6b6;
+    color: #8d1919;
+    background: #fff5f5;
+  }
+
+  &__message {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__close {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
   }
 }

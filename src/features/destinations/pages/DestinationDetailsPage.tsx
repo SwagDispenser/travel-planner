@@ -2,12 +2,14 @@ import { Link, useLocation, useParams } from 'react-router'
 import { ErrorState } from '../../../shared/ui/ErrorState'
 import { PageHeading } from '../../../shared/ui/PageHeading'
 import { WeatherForecast } from '../../weather/components/WeatherForecast'
+import { SaveDestinationButton } from '../../saved/components/SaveDestinationButton'
 import { useDestination } from '../hooks/useDestination'
 import { parseDestinationId } from '../model/destination-id'
 
 export function DestinationDetailsPage() {
   const { destinationId } = useParams()
   const { search } = useLocation()
+  const fromSaved = new URLSearchParams(search).get('from') === 'saved'
   const id = parseDestinationId(destinationId)
   const destination = useDestination(id)
   const city = destination.data
@@ -15,13 +17,14 @@ export function DestinationDetailsPage() {
 
   return (
     <>
-      <p><Link to={{ pathname: '/destinations', search }}>До результатів пошуку</Link></p>
+      <p><Link to={{ pathname: fromSaved ? '/saved' : '/destinations', search: fromSaved ? '' : search }}>{fromSaved ? 'До збережених місць' : 'До результатів пошуку'}</Link></p>
       <PageHeading
         title={isNotFound ? 'Місто не знайдено' : city?.name ?? 'Деталі міста'}
         description={isNotFound
           ? 'Перевірте адресу або виберіть інше місто в пошуку.'
           : city ? [city.country, city.region].filter(Boolean).join(' · ') : undefined}
       />
+      {city && <div className="destination-details__actions"><SaveDestinationButton id={city.id} name={city.name} /></div>}
       {id !== null && (
         <>
           {destination.isPaused && <p className="notice" role="status">Ви офлайн. Дані завантажаться після відновлення з’єднання.</p>}

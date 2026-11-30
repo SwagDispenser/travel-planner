@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
+import type { ReactNode } from 'react'
 import type { Destination } from '../model/destination'
 
-type DestinationCardProps = { destination: Destination; search?: string }
+type DestinationCardProps = { destination: Destination; search?: string; children?: ReactNode }
 
-export function DestinationCard({ destination, search = '' }: DestinationCardProps) {
+export function DestinationCard({ destination, search = '', children }: DestinationCardProps) {
   return (
     <article className="destination-card">
       <h2 className="destination-card__title">{destination.name}</h2>
@@ -21,6 +22,7 @@ export function DestinationCard({ destination, search = '' }: DestinationCardPro
         </div>
       </dl>
       <Link className="destination-card__details" to={{ pathname: `/destinations/${destination.id}`, search }}>Детальніше про {destination.name}</Link>
+      {children && <div className="destination-card__actions">{children}</div>}
     </article>
   )
 }

@@ -3,6 +3,7 @@ import { EmptyState } from '../../../shared/ui/EmptyState'
 import { ErrorState } from '../../../shared/ui/ErrorState'
 import { PageHeading } from '../../../shared/ui/PageHeading'
 import { Pagination } from '../../../shared/ui/Pagination'
+import { SaveDestinationButton } from '../../saved/components/SaveDestinationButton'
 import { DestinationCard } from '../components/DestinationCard'
 import { DestinationSearchForm } from '../components/DestinationSearchForm'
 import { useDestinationSearch } from '../hooks/useDestinationSearch'
@@ -76,7 +77,11 @@ export function DestinationsPage() {
               ) : (
                 <>
                   <div className="destinations__grid">
-                    {visibleDestinations.map((destination) => <DestinationCard key={destination.id} destination={destination} search={searchParams.toString()} />)}
+                    {visibleDestinations.map((destination) => (
+                      <DestinationCard key={destination.id} destination={destination} search={searchParams.toString()}>
+                        <SaveDestinationButton id={destination.id} name={destination.name} />
+                      </DestinationCard>
+                    ))}
                   </div>
                   <Pagination page={page} pageCount={pageCount} onPageChange={(page) => changeParams({ page: String(page) })} />
                 </>
